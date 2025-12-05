@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <div class="card">
+        <h1 class="card-title">Login</h1>
+        <form class="form-vertical" id="login-form">
+          <label class="form-field">
+            <span class="form-label">Username</span>
+            <input type="text" id="username" placeholder="your_username" required />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Password</span>
+            <input type="password" id="password" placeholder="••••••••" required />
+          </label>
+
+          <button type="submit" class="btn-primary">Login</button>
+        </form>
+        <div class="auth-footer">
+          <p class="auth-footer-text">Don't have an account? <a href="register.html" class="auth-link">Register</a></p>
+        </div>
+      </div>
+    </div>
+    <!-- Notification -->
+    <div class="notification" id="notification" style="display: none;">
+      <span id="notification-message"></span>
+    </div>
+    
+    <script src="js/login.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,287 @@
+// API Configuration
+const API_URL = 'http://localhost:3000/api';
+
+// Check if user is logged in (but don't force redirect)
+function isAuthenticated() {
+  const token = localStorage.getItem('token');
+  return !!token;
+}
+
+// Update UI based on auth status
+function updateUIForAuthStatus() {
+  const isLoggedIn = isAuthenticated();
+  const logoutBtn = document.getElementById('logoutBtn');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const headerActions = document.getElementById('headerActions');
+  
+  if (isLoggedIn) {
+    // User is logged in - show upload and logout buttons
+    if (uploadBtn) uploadBtn.style.display = 'inline-block';
+    if (logoutBtn) logoutBtn.style.display = 'inline-block';
+  } else {
+    // User is not logged in - hide upload and logout, show login button
+    if (uploadBtn) uploadBtn.style.display = 'none';
+    if (logoutBtn) logoutBtn.style.display = 'none';
+    
+    // Add login button if not exists
+    if (headerActions && !document.getElementById('loginBtn')) {
+      const loginBtn = document.createElement('a');
+      loginBtn.id = 'loginBtn';
+      loginBtn.href = 'login.html';
+      loginBtn.className = 'btn-action';
+      loginBtn.textContent = 'Login';
+      headerActions.appendChild(loginBtn);
+    }
+  }
+}
+
+// just some sample songs for now
+const songs = [
+  {
+    id: 1,
+    title: "Midnight Drive",
+    artist: "Neon Dreams",
+    genre: "Synthwave",
+    uploadedAt: "2024-11-15",
+    albumImage: "https://via.placeholder.com/400x400.png?text=Album",
+    audioSrc: "",
+  },
+  {
+    id: 2,
+    title: "Ocean Echoes",
+    artist: "Wave Collective",
+    genre: "Ambient",
+    uploadedAt: "2024-11-20",
+    albumImage: "https://via.placeholder.com/400x400.png?text=Album",
+    audioSrc: "",
+  },
+  {
+    id: 3,
+    title: "City Lights",
+    artist: "Urban Beats",
+    genre: "Lo-fi",
+    uploadedAt: "2024-11-25",
+    albumImage: "https://via.placeholder.com/400x400.png?text=Album",
+    audioSrc: "",
+  },
+];
+
+  const songListEl = document.getElementById("songList");
+  const playerContentEl = document.getElementById("playerContent");
+  const genreFilterEl = document.getElementById("genreFilter");
+
+  let activeSongId = null;
+  let likeCounts = {};
+  let currentGenreFilter = "all";
+
+  function formatUploadDate(dateString) {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "";
+    
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return date.toLocaleDateString('en-US', options);
+  }
+
+  function getUniqueGenres() {
+    const set = new Set();
+    songs.forEach((song) => {
+      if (song.genre) {
+        set.add(song.genre);
+      }
+    });
+    return Array.from(set).sort();
+  }
+
+  function populateGenreFilter() {
+    if (!genreFilterEl) return;
+
+    genreFilterEl.innerHTML = "";
+
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All genres";
+    genreFilterEl.appendChild(allOption);
+
+    const genres = getUniqueGenres();
+    genres.forEach((genre) => {
+      const opt = document.createElement("option");
+      opt.value = genre;
+      opt.textContent = genre;
+      genreFilterEl.appendChild(opt);
+    });
+
+    genreFilterEl.value = currentGenreFilter;
+  }
+
+  function renderSongList() {
+  if (!songListEl) return;
+
+  songListEl.innerHTML = "";
+
+  const visibleSongs =
+    currentGenreFilter === "all"
+      ? songs
+      : songs.filter((song) => song.genre === currentGenreFilter);
+
+  visibleSongs.forEach((song) => {
+    const item = document.createElement("li");
+    item.className = "song-item";
+    item.dataset.songId = String(song.id);
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "song-title";
+    titleEl.textContent = song.title;
+
+    const artistEl = document.createElement("div");
+    artistEl.className = "song-artist";
+    artistEl.textContent = song.artist || "Unknown Artist";
+
+    const uploadDateEl = document.createElement("div");
+    uploadDateEl.className = "song-upload-date";
+    uploadDateEl.textContent = formatUploadDate(song.uploadedAt);
+
+    item.appendChild(titleEl);
+    item.appendChild(artistEl);
+    item.appendChild(uploadDateEl);
+
+    item.addEventListener("click", () => handleSongClick(song.id));
+
+    songListEl.appendChild(item);
+  });
+
+  highlightActiveSong();
+}
+
+function handleSongClick(songId) {
+  activeSongId = songId;
+  highlightActiveSong();
+  const song = songs.find((s) => s.id === songId);
+  if (!song) return;
+  renderPlayer(song);
+}
+
+function highlightActiveSong() {
+  if (!songListEl) return;
+  const children = songListEl.querySelectorAll(".song-item");
+  children.forEach((el) => {
+    const idStr = el.dataset.songId;
+    if (idStr && Number(idStr) === activeSongId) {
+      el.classList.add("active");
+    } else {
+      el.classList.remove("active");
+    }
+  });
+}
+
+function renderPlayer(song) {
+  if (!playerContentEl) return;
+
+  if (likeCounts[song.id] == null) {
+    likeCounts[song.id] = 0;
+  }
+
+  playerContentEl.innerHTML = "";
+
+  const albumContainer = document.createElement("div");
+  albumContainer.className = "album-image";
+
+  const img = document.createElement("img");
+  img.src = song.albumImage;
+  img.alt = `Album art for ${song.title}`;
+  albumContainer.appendChild(img);
+
+  const header = document.createElement("div");
+  header.className = "player-header";
+
+  const titleBlock = document.createElement("div");
+  titleBlock.className = "title-block";
+
+  const titleEl = document.createElement("div");
+  titleEl.className = "song-title";
+  titleEl.textContent = song.title;
+
+  const artistEl = document.createElement("div");
+  artistEl.className = "song-artist-player";
+  artistEl.textContent = song.artist || "Unknown Artist";
+
+  const genreEl = document.createElement("div");
+  genreEl.className = "song-genre";
+  genreEl.textContent = song.genre;
+
+  titleBlock.appendChild(titleEl);
+  titleBlock.appendChild(artistEl);
+  titleBlock.appendChild(genreEl);
+
+  const likeBlock = document.createElement("div");
+  likeBlock.className = "like-block";
+
+  const likeBtn = document.createElement("button");
+  likeBtn.type = "button";
+  likeBtn.className = "like-button";
+  likeBtn.textContent = "♥ Like";
+
+  const likeCountEl = document.createElement("span");
+  likeCountEl.className = "like-count";
+  likeCountEl.textContent = String(likeCounts[song.id]);
+
+  likeBtn.addEventListener("click", () => {
+    likeCounts[song.id] += 1;
+    likeCountEl.textContent = String(likeCounts[song.id]);
+  });
+
+  likeBlock.appendChild(likeBtn);
+  likeBlock.appendChild(likeCountEl);
+
+  header.appendChild(titleBlock);
+  header.appendChild(likeBlock);
+
+  const audioWrapper = document.createElement("div");
+  audioWrapper.className = "audio-wrapper";
+
+  const audio = document.createElement("audio");
+  audio.controls = true;
+
+  if (song.audioSrc) {
+    audio.src = song.audioSrc;
+  } else {
+    audio.innerHTML =
+      "Your browser does not support the audio element. Add a valid source to play.";
+  }
+
+  audioWrapper.appendChild(audio);
+
+  playerContentEl.appendChild(albumContainer);
+  playerContentEl.appendChild(header);
+  playerContentEl.appendChild(audioWrapper);
+}
+
+// genre filter 
+if (genreFilterEl) {
+  genreFilterEl.addEventListener("change", () => {
+    currentGenreFilter = genreFilterEl.value || "all";
+    renderSongList();
+  });
+}
+
+// logout handler
+const logoutBtn = document.getElementById("logoutBtn");
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => {
+    // Clear all auth data
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
+    localStorage.removeItem('jwt');
+    localStorage.removeItem('currentUser');
+    
+    // Redirect to login
+    window.location.href = "login.html";
+  });
+}
+
+// load everything on page load
+updateUIForAuthStatus();
+populateGenreFilter();
+renderSongList();
+
+

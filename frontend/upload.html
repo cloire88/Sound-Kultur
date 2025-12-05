@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Upload Song</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <div class="card card-upload">
+        <div class="upload-header">
+          <a href="index.html" class="btn-back">← Back to Dashboard</a>
+          <h1 class="card-title">Upload a Song</h1>
+        </div>
+        <div class="upload-container">
+          <div class="upload-left">
+            <div class="image-preview-container">
+              <div class="image-preview" id="imagePreview">
+                <p class="preview-placeholder">No image selected</p>
+              </div>
+            </div>
+            <label class="image-upload-btn">
+              <input type="file" name="album" accept="image/*" id="albumImageInput" form="uploadTrack" />
+              <span>Choose Album Image</span>
+            </label>
+          </div>
+          <div class="upload-right">
+            <form action="submit" method="post" enctype="multipart/form-data" class="form-vertical" id="uploadTrack">
+              <label class="form-field">
+                <span class="form-label">Audio file</span>
+                <input type="file" name="audio" accept="audio/*" />
+              </label>
+
+              <label class="form-field">
+                <span class="form-label">Song title</span>
+                <input type="text" name="title" placeholder="Enter song title" id="title" />
+              </label>
+
+              <label class="form-field">
+                <span class="form-label">Artist</span>
+                <input type="text" name="artist" placeholder="Enter artist name" id="artist"/>
+              </label>
+
+              <label class="form-field">
+                <span class="form-label">Genre</span>
+                <input type="text" name="genre" placeholder="Enter genre" id="genre"/>
+              </label>
+              <button type="submit" class="btn-primary">Submit</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notification-container" id="notificationContainer"></div>
+    <script src="js/upload.js"></script>
+  </body>
+</html>
